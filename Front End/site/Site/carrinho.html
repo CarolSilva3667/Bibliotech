@@ -96,142 +96,98 @@
 
 <script>
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
 
-    const usuario =
-        localStorage.getItem("usuario");
-
-    const tipoUsuario =
-        localStorage.getItem("tipoUsuario");
-
-
-    const container =
-        document.getElementById("meusLivros");
-
+    const usuario = localStorage.getItem("usuario");
+    const usuarioId = localStorage.getItem("usuarioId");
+    const container = document.getElementById("meusLivros");
 
     if (!usuario) {
-
         container.innerHTML = `
-
             <div class="card">
-
                 <h3>🔒 Faça login</h3>
-
-                <p>
-                    Você precisa estar logado para
-                    visualizar seus livros.
-                </p>
-
+                <p>Você precisa estar logado para visualizar seus livros.</p>
                 <a href="login.html">
-
-                    <button>
-                        Fazer Login
-                    </button>
-
+                    <button>Fazer Login</button>
                 </a>
-
             </div>
-
         `;
-
         return;
-
     }
 
-    const livros =
-        pegarLivrosEmprestados();
+    if (!usuarioId) {
+        container.innerHTML = "<p>Não foi possível identificar seu usuário. Faça login novamente.</p>";
+        return;
+    }
 
-    const meusLivros =
-        livros.filter(function (livro) {
+    try {
+        const resposta = await fetch("http://localhost:3000/emprestimos");
 
-            return livro.aluno === usuario;
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar empréstimos.");
+        }
 
+        const emprestimos = await resposta.json();
+
+        const meusLivros = emprestimos.filter(function (emprestimo) {
+            return String(emprestimo.usuarioId) === String(usuarioId)
+                && emprestimo.status === "Emprestado";
         });
 
+        container.innerHTML = "";
 
-    if (meusLivros.length === 0) {
+        if (meusLivros.length === 0) {
+            container.innerHTML = `
+                <div class="card">
+                    <h3>📚 Nenhum livro emprestado</h3>
+                    <p>Você ainda não possui livros emprestados.</p>
+                    <a href="catalogo.html">
+                        <button>Ver Catálogo</button>
+                    </a>
+                </div>
+            `;
+            return;
+        }
 
-        container.innerHTML = `
+        meusLivros.forEach(function (livro) {
 
-            <div class="card">
+            const card = document.createElement("div");
+            card.className = "card emprestado";
 
-                <h3>📚 Nenhum livro emprestado</h3>
+            if (livro.imagem) {
+                const imagem = document.createElement("img");
+                imagem.src = livro.imagem;
+                imagem.alt = livro.livro;
+                card.appendChild(imagem);
+            }
 
-                <p>
-                    Você ainda não possui livros
-                    emprestados.
-                </p>
+            const titulo = document.createElement("h3");
+            titulo.textContent = "📖 " + livro.livro;
+            card.appendChild(titulo);
 
-                <a href="catalogo.html">
+            const autor = document.createElement("p");
+            autor.textContent = "Autor: " + (livro.autor || "Não informado");
+            card.appendChild(autor);
 
-                    <button>
-                        Ver Catálogo
-                    </button>
+            const dataEmprestimo = document.createElement("p");
+            dataEmprestimo.textContent = "Data do empréstimo: " + livro.dataEmprestimo;
+            card.appendChild(dataEmprestimo);
 
-                </a>
+            const dataDevolucao = document.createElement("p");
+            dataDevolucao.textContent = "Data de devolução: " + livro.dataDevolucao;
+            card.appendChild(dataDevolucao);
 
-            </div>
+            const status = document.createElement("p");
+            status.textContent = "Status: 🔴 Emprestado";
+            card.appendChild(status);
 
-        `;
+            container.appendChild(card);
+        });
 
-        return;
-
+    } catch (erro) {
+        console.error("Erro ao carregar meus livros:", erro);
+        container.innerHTML = "<p>Não foi possível carregar seus livros.</p>";
     }
-
-    meusLivros.forEach(function (livro) {
-
-        const card =
-            document.createElement("div");
-
-
-        card.className =
-            "card emprestado";
-
-
-        card.innerHTML = `
-
-            <span class="status">
-                EMPRESTADO
-            </span>
-
-
-            <h3>
-                📖 ${livro.livro}
-            </h3>
-
-
-            <p>
-                <strong>
-                    Data do empréstimo:
-                </strong>
-
-                ${livro.dataEmprestimo}
-            </p>
-
-
-            <p>
-                <strong>
-                    Data de devolução:
-                </strong>
-
-                ${livro.dataDevolucao}
-            </p>
-
-
-            <p>
-                <strong>
-                    Status:
-                </strong>
-
-                🔴 Emprestado
-            </p>
-
-        `;
-
-
-        container.appendChild(card);
-
-    });
 
 });
 
