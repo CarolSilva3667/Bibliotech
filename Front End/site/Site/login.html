@@ -1,106 +1,83 @@
 <!DOCTYPE html>
-
 <html lang="pt-br">
 
 <head>
-    
-<meta charset="UTF-8">
-
-<title>Login - Biblioteca Virtual</title>
-
-<link rel="stylesheet" href="style.css">
-
-
+    <meta charset="UTF-8">
+    <title>Login - Biblioteca Virtual</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<header>
+    <header>
+        <h1>Biblioteca Virtual 📚</h1>
+    </header>
 
-<h1>Biblioteca Virtual 📚</h1>
+    <section class="login-container">
 
+        <div class="login-box">
 
-</header>
+            <h2>Entrar</h2>
+            <p>Acesse sua conta</p>
 
-<section class="login-container">
+            <form id="loginForm">
 
-<div class="login-box">
+                <label for="usuario">Nome</label>
+                <input
+                    type="text"
+                    id="usuario"
+                    placeholder="Digite seu nome"
+                    required
+                >
 
-    <h2>Entrar</h2>
+                <label for="senha">Senha</label>
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua senha"
+                    required
+                >
 
-    <p>Acesse sua conta</p>
+                <label for="tipo">Entrar como:</label>
 
+<select id="tipo" required>
+    <option value="">Selecione seu tipo</option>
+    <option value="aluno">Aluno</option>
+    <option value="bibliotecario">Bibliotecário</option>
+</select>
 
-    <form id="loginForm">
+                <button type="submit">
+                    Entrar
+                </button>
 
-        <label for="usuario">
-            Usuário
-        </label>
+            </form>
 
-        <input
-            type="text"
-            id="usuario"
-            placeholder="Digite seu usuário"
-            required
-        >
+            <p>
+                Ainda não tem uma conta?
+                <a href="cadastro.html">Cadastre-se</a>
+            </p>
 
+        </div>
 
-        <label for="senha">
-            Senha
-        </label>
+    </section>
 
-        <input
-            type="password"
-            id="senha"
-            placeholder="Digite sua senha"
-            required
-        >
+    <script src="script.js"></script>
 
+    <script>
+        document
+            .getElementById("loginForm")
+            .addEventListener("submit", function(event) {
 
-        <label for="tipoUsuario">
-            Tipo de acesso
-        </label>
+                event.preventDefault();
 
-        <select id="tipoUsuario" required>
+                const nome = document.getElementById("usuario").value.trim();
+                const senha = document.getElementById("senha").value;
+                const tipo = document.getElementById("tipo").value;
 
-            <option value="aluno">
-                Aluno
-            </option>
+realizarLogin(nome, senha, tipo);
 
-            <option value="bibliotecario">
-                Bibliotecário
-            </option>
-
-        </select>
-
-
-        <button type="submit">
-            Entrar
-        </button>
-
-    </form>
-
-</div>
-
-
-</section>
-
-
-<script src="script.js"></script>
-
-<script>
-document
-    .getElementById("loginForm")
-    .addEventListener("submit", function(event) {
-        event.preventDefault();
-
-        const nome = document.getElementById("usuario").value.trim();
-        const senha = document.getElementById("senha").value;
-
-        realizarLogin(nome, senha);
-    });
-</script>
+            });
+    </script>
 
 </body>
-
 </html>
