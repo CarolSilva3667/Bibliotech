@@ -1,5 +1,10 @@
-async function realizarLogin(nome, senha) {
+async function realizarLogin(nome, senha, tipo) {
     try {
+        console.log("DADOS ENVIADOS:", {
+    nome: nome,
+    senha: senha,
+    tipo: tipo
+});
         const resposta = await fetch("http://localhost:3000/login", {
             method: "POST",
             headers: {
@@ -7,7 +12,8 @@ async function realizarLogin(nome, senha) {
             },
             body: JSON.stringify({
                 nome: nome,
-                senha: senha
+                senha: senha,
+                tipo: tipo
             })
         });
 
@@ -36,6 +42,38 @@ async function realizarLogin(nome, senha) {
         alert("Erro ao conectar com o servidor.");
     }
 }
+
+
+async function cadastrarUsuario(nome, cidade, senha) {
+    try {
+        const resposta = await fetch("http://localhost:3000/usuarios", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nome: nome,
+                cidade: cidade,
+                senha: senha
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.mensagem || "Não foi possível realizar o cadastro.");
+            return;
+        }
+
+        alert("Cadastro realizado com sucesso! 📚");
+        window.location.href = "login.html";
+
+    } catch (erro) {
+        console.error("Erro ao cadastrar usuário:", erro);
+        alert("Erro ao conectar com o servidor.");
+    }
+}
+
 
 function protegerBibliotecario() {
     const tipo = localStorage.getItem("tipoUsuario");
@@ -74,10 +112,9 @@ function livroEstaEmprestado(id) {
     });
 }
 
-async function emprestarLivro(id, nome) {
+async function emprestarLivro(id, nome, event) {
     const usuario = localStorage.getItem("usuario");
     const tipo = localStorage.getItem("tipoUsuario");
-    const token = localStorage.getItem("token");
 
     if (!usuario) {
         alert("Você precisa fazer login para emprestar um livro.");
@@ -90,8 +127,12 @@ async function emprestarLivro(id, nome) {
         return;
     }
 
-    console.log("LIVRO ID:", id);
-    console.log("USUÁRIO ID:", localStorage.getItem("usuarioId"));
+    const botao = event?.currentTarget;
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Processando...";
+    }
 
     try {
         const resposta = await fetch("http://localhost:3000/emprestimos", {
@@ -103,19 +144,30 @@ async function emprestarLivro(id, nome) {
                 livroId: id,
                 usuarioId: localStorage.getItem("usuarioId")
             })
-});
+        });
+
+        const resultado = await resposta.json();
 
         if (!resposta.ok) {
-            const erro = await resposta.json();
-            alert(erro.mensagem || "Não foi possível realizar o empréstimo.");
+            alert(resultado.mensagem || "Não foi possível realizar o empréstimo.");
+            if (botao) {
+                botao.disabled = false;
+                botao.textContent = "Emprestar";
+            }
             return;
         }
 
         alert("Livro emprestado com sucesso! 📚");
-        location.reload(); 
+        location.reload();
+
     } catch (erro) {
         console.error("Erro ao efetuar empréstimo:", erro);
         alert("Erro ao se comunicar com o servidor.");
+
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "Emprestar";
+        }
     }
 }
 
@@ -152,7 +204,41 @@ async function devolverLivro(id) {
     }
 }
 
+async function excluirLivro(id) {
+    const tipo = localStorage.getItem("tipoUsuario");
 
+    if (tipo !== "bibliotecario") {
+        alert("Apenas bibliotecários podem excluir livros.");
+        return;
+    }
+
+    const confirmar = confirm("Tem certeza que deseja excluir este livro?");
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+        const resposta = await fetch(`http://localhost:3000/livros/${id}`, {
+            method: "DELETE"
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.mensagem || "Não foi possível excluir o livro.");
+            return;
+        }
+
+        alert("Livro excluído com sucesso!");
+
+        await carregarLivrosCadastrados();
+
+    } catch (erro) {
+        console.error("Erro ao excluir livro:", erro);
+        alert("Erro ao se comunicar com o servidor.");
+    }
+}
 
 function cadastrarEmprestimosIniciais() {
     let emprestimos = pegarLivrosEmprestados();
@@ -184,6 +270,8 @@ function cadastrarEmprestimosIniciais() {
     salvarLivrosEmprestados(emprestimos);
 }
 
+
+
 async function carregarLivrosCadastrados() {
     const lista = document.getElementById("listaLivros");
 
@@ -193,47 +281,97 @@ async function carregarLivrosCadastrados() {
         const resposta = await fetch("http://localhost:3000/livros");
 
         if (!resposta.ok) {
-            throw new Error("Erro ao buscar livros");
+            throw new Error("Erro ao buscar livros.");
         }
 
         const livros = await resposta.json();
 
+        lista.innerHTML = "";
+
+        if (livros.length === 0) {
+            lista.innerHTML = "<p>Nenhum livro cadastrado ainda.</p>";
+            return;
+        }
+
         livros.forEach(function(livro) {
-            const card = lista.querySelector(
-                `.card[data-id="${livro.id}"]`
-            );
+            const card = document.createElement("div");
+            card.className = "card";
 
-            if (!card) return;
+            card.dataset.id = livro.id;
+            card.dataset.genero = livro.genero || "";
 
-            const status = card.querySelector(".status-livro");
-            const botao = card.querySelector(".btn-emprestar");
+            const emprestado = livro.status === "Emprestado";
 
-            if (livro.status === "Emprestado") {
-                card.classList.add("emprestado");
-
-                status.innerHTML =
-                    "<strong>Status:</strong> 🔴 Emprestado";
-
-                if (botao) {
-                    botao.style.display = "none";
-                }
-
-            } else {
-                card.classList.remove("emprestado");
-
-                status.innerHTML =
-                    "<strong>Status:</strong> 🟢 Disponível";
-
-                if (botao) {
-                    botao.style.display = "inline-block";
-                }
+            if (emprestado) {
+                card.classList.add("livro-emprestado");
             }
+
+            if (livro.imagem) {
+                const imagem = document.createElement("img");
+                imagem.src = livro.imagem;
+                imagem.alt = livro.titulo;
+                card.appendChild(imagem);
+            }
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = livro.titulo;
+            card.appendChild(titulo);
+
+            const autor = document.createElement("p");
+            autor.textContent = "Autor: " + (livro.autor || "Não informado");
+            card.appendChild(autor);
+
+            const publicacao = document.createElement("p");
+            publicacao.textContent = "Publicação: " + (livro.publicacao || "Não informada");
+            card.appendChild(publicacao);
+
+            const descricao = document.createElement("p");
+            descricao.textContent = livro.descricao || "Sem descrição.";
+            card.appendChild(descricao);
+
+            const genero = document.createElement("p");
+            genero.textContent = "Gênero: " + (livro.genero || "Não informado");
+            card.appendChild(genero);
+
+            const botao = document.createElement("button");
+            botao.className = "btn-emprestar";
+
+            if (emprestado) {
+                botao.textContent = "Indisponível";
+                botao.disabled = true;
+            } else {
+                botao.textContent = "Emprestar";
+                botao.onclick = function() {
+                    emprestarLivro(livro.id, livro.titulo);
+                };
+            }
+
+            card.appendChild(botao);
+
+            if (localStorage.getItem("tipoUsuario") === "bibliotecario") {
+                const botaoExcluir = document.createElement("button");
+
+                botaoExcluir.className = "btn-excluir";
+                botaoExcluir.textContent = "Excluir";
+
+                botaoExcluir.onclick = function() {
+                    excluirLivro(livro.id);
+                };
+
+                card.appendChild(botaoExcluir);
+            }
+
+            lista.appendChild(card);
         });
 
+        configurarBuscaCatalogo();
+
     } catch (erro) {
-        console.error("Erro ao carregar status dos livros:", erro);
+        console.error("Erro ao carregar livros:", erro);
+        lista.innerHTML = "<p>Não foi possível carregar os livros.</p>";
     }
 }
+
 
 function marcarComoEmprestado(card) {
     card.classList.add("emprestado");
@@ -272,10 +410,10 @@ function marcarComoDisponivel(card, id, nome) {
     if (botao) {
         botao.style.display = "";
         botao.innerText = "Emprestar";
-        botao.onclick = function() {
-            emprestarLivro(id, nome);
-        };
+        botao.onclick = function(event) {
+        emprestarLivro(livro.id, livro.titulo, event);
     }
+};
 
     const paragrafos = card.querySelectorAll("p");
     paragrafos.forEach(function(p) {
@@ -409,7 +547,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (listaLivros) {
         carregarLivrosCadastrados();
-        configurarBuscaCatalogo();
 
         listaLivros.addEventListener("click", function(event) {
             const botao = event.target.closest(".btn-emprestar");
@@ -431,3 +568,28 @@ document.addEventListener("DOMContentLoaded", function() {
         carregarEventos();
     }
 });
+
+async function carregarDashboard() {
+    try {
+        const resposta = await fetch('http://localhost:3000/api/dashboard/resumo', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!resposta.ok) {
+            throw new Error('Erro ao carregar os dados do painel.');
+        }
+
+        const dados = await resposta.json();
+
+        document.getElementById('total-cadastrado').innerText = dados.totalCadastrados ?? 0;
+        document.getElementById('total-disponiveis').innerText = dados.totalDisponiveis ?? 0;
+        document.getElementById('total-emprestados').innerText = dados.totalEmprestados ?? 0;
+        document.getElementById('total-atrasados').innerText = dados.totalAtrasados ?? 0;
+
+    } catch (erro) {
+        console.error('Erro:', erro);
+    }
+}
