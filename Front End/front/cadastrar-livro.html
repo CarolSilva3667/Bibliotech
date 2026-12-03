@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Cadastrar Livro</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body onload="protegerBibliotecario()">
+
+<header>
+
+    <h1>Biblioteca Virtual 📚</h1>
+
+    <nav>
+
+        <ul>
+
+            <li>
+                <a href="index.html">Home</a>
+            </li>
+
+            <li>
+                <a href="catalogo.html">Catálogo</a>
+            </li>
+
+            <li>
+                <a href="eventos.html">Eventos</a>
+            </li>
+
+            <li>
+                <a href="bibliotecario.html">
+                    Painel do Bibliotecário
+                </a>
+            </li>
+
+            <li>
+                <a href="login.html">Sair</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+</header>
+
+
+<section class="cadastro-livro">
+
+    <div class="container">
+
+        <h2>Cadastrar Novo Livro</h2>
+
+
+        <form id="formLivro" class="formulario-livro">
+
+            <label for="titulo">
+                Título do livro:
+            </label>
+
+            <input
+                type="text"
+                id="titulo"
+                required
+            >
+
+            <label for="autor">Autor:</label>
+<input
+    type="text"
+    id="autor"
+    placeholder="Nome do autor"
+    required
+>
+
+<label for="publicacao">Ano de publicação:</label>
+<input
+    type="text"
+    id="publicacao"
+    required
+>
+
+
+            <label for="descricao">
+                Descrição:
+            </label>
+
+            <textarea
+                id="descricao"
+                rows="4"
+                required
+            ></textarea>
+
+
+            <label for="genero">
+                Gênero:
+            </label>
+
+            <select id="genero" required>
+
+                <option value="">
+                    Selecione um gênero
+                </option>
+
+                <option value="romance">
+                    Romance
+                </option>
+
+                <option value="dark-romance">
+                    Dark Romance
+                </option>
+
+                <option value="fantasia">
+                    Fantasia
+                </option>
+
+                <option value="suspense">
+                    Suspense
+                </option>
+
+            </select>
+
+
+            <label for="imagem">
+                URL da imagem da capa:
+            </label>
+
+            <input
+                type="url"
+                id="imagem"
+                placeholder="https://exemplo.com/capa.jpg"
+                required
+            >
+
+
+            <button type="submit">
+                Cadastrar Livro
+            </button>
+
+            <button
+                type="button"
+                onclick="window.location.href='bibliotecario.html'"
+            >
+                Cancelar
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+
+<script>
+function protegerBibliotecario() {
+    const tipoUsuario = localStorage.getItem("tipoUsuario");
+
+    if (tipoUsuario !== "bibliotecario") {
+        alert("Acesso permitido somente para bibliotecários.");
+        window.location.href = "login.html";
+    }
+}
+
+document.getElementById("formLivro").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const titulo = document.getElementById("titulo").value.trim();
+    const autor = document.getElementById("autor").value.trim();
+    const publicacao = document.getElementById("publicacao").value;
+    const descricao = document.getElementById("descricao").value.trim();
+    const genero = document.getElementById("genero").value;
+    const imagem = document.getElementById("imagem").value.trim();
+
+    const novoLivro = {
+    titulo,
+    autor,
+    publicacao,
+    descricao,
+    genero,
+    imagem
+};
+
+    try {
+        const resposta = await fetch("http://localhost:3000/livros", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(novoLivro)
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.mensagem || "Erro ao cadastrar livro.");
+            return;
+        }
+
+        alert("Livro cadastrado com sucesso! 📚");
+
+        window.location.href = "catalogo.html";
+
+    } catch (erro) {
+        console.error("Erro ao cadastrar livro:", erro);
+        alert("Não foi possível conectar com o servidor.");
+    }
+});
+</script>
+
+</body>
+</html>

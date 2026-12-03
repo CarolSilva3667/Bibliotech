@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Gerenciar Eventos</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body onload="protegerBibliotecario()">
+
+<header>
+
+    <h1>Biblioteca Virtual 📚</h1>
+
+    <nav>
+
+        <ul>
+
+            <li>
+                <a href="index.html">Home</a>
+            </li>
+
+            <li>
+                <a href="catalogo.html">Catálogo</a>
+            </li>
+
+            <li>
+                <a href="eventos.html">Eventos</a>
+            </li>
+
+            <li>
+                <a href="bibliotecario.html">
+                    Painel do Bibliotecário
+                </a>
+            </li>
+
+            <li>
+                <a href="login.html">Sair</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+</header>
+
+
+<section>
+
+    <div class="container">
+
+        <h2>Gerenciar Eventos</h2>
+
+
+        <form id="formEvento">
+
+            <label for="nomeEvento">
+                Nome do evento:
+            </label>
+
+            <input
+                type="text"
+                id="nomeEvento"
+                required
+            >
+
+
+            <label for="dataEvento">
+                Data:
+            </label>
+
+            <input
+                type="date"
+                id="dataEvento"
+                required
+            >
+
+
+            <label for="horaInicio">
+                Horário de início:
+            </label>
+
+            <input
+                type="time"
+                id="horaInicio"
+                required
+            >
+
+
+            <label for="horaFim">
+                Horário de término:
+            </label>
+
+            <input
+                type="time"
+                id="horaFim"
+                required
+            >
+
+
+            <button type="submit">
+                Cadastrar Evento
+            </button>
+
+            <button
+                type="button"
+                onclick="window.location.href='bibliotecario.html'"
+            >
+                Cancelar
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+
+function protegerBibliotecario() {
+
+    const tipoUsuario =
+        localStorage.getItem("tipoUsuario");
+
+    if (tipoUsuario !== "bibliotecario") {
+
+        alert(
+            "Acesso permitido somente para bibliotecários."
+        );
+
+        window.location.href = "login.html";
+    }
+}
+
+
+document
+    .getElementById("formLivro")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+
+        let livros =
+            JSON.parse(
+                localStorage.getItem("livrosCadastrados") || "[]"
+            );
+
+
+        const novoLivro = {
+
+            id: Date.now(),
+
+            titulo:
+                document
+                    .getElementById("titulo")
+                    .value
+                    .trim(),
+
+            descricao:
+                document
+                    .getElementById("descricao")
+                    .value
+                    .trim(),
+
+            genero:
+                document
+                    .getElementById("genero")
+                    .value,
+
+            imagem:
+                document
+                    .getElementById("imagem")
+                    .value
+                    .trim()
+
+        };
+
+
+        livros.push(novoLivro);
+
+
+        localStorage.setItem(
+            "livrosCadastrados",
+            JSON.stringify(livros)
+        );
+
+
+        alert(
+            "Livro cadastrado com sucesso! 📚"
+        );
+
+
+        window.location.href =
+            "catalogo.html";
+
+    });
+
+</script>
+
+</body>
+
+</html>

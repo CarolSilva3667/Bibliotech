@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Biblioteca Virtual</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Biblioteca Virtual 📚</h1>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="destaques.html">Destaques</a></li>
+                <li><a href="generos.html">Gêneros</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="carrinho.html">Meus Livros</a></li>
+                <li class="somente-bibliotecario">
+                    <a href="emprestimos.html">Empréstimos</a>
+                </li>
+                <li><a href="eventos.html">Eventos</a></li>
+                <li><a href="contato.html">Contato</a></li>
+                <li><a href="login.html">Login</a></li>
+                <li class="somente-bibliotecario">
+                    <a href="bibliotecario.html">Painel do Bibliotecário</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    
+<main id="catalogo">
+    <div class="catalogo-intro">
+        <span class="catalogo-subtitulo">BIBLIOTECH • ACERVO DIGITAL</span>
+        <h2>Nosso Catálogo</h2>
+        <p>Encontre sua próxima história favorita.</p>
+    </div>
+
+    <div class="busca-catalogo">
+        <span>⌕</span>
+        <input
+            type="text"
+            id="campoBusca"
+            placeholder="Busque por título, autor ou gênero..."
+        >
+    </div>
+
+    <div id="listaLivros" class="cards">
+    </div>
+</main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
